@@ -1,13 +1,8 @@
 import { useState } from "react";
 import {
-  LayoutDashboard,
   CheckCircle2,
   ListTodo,
   Clock3,
-  Plus,
-  LogOut,
-  Menu,
-  X,
 } from "lucide-react";
 import { useGetUserProfile } from "../../shared/api/useGetUserProfile";
 import TodoList from "../tasks/components/TodoList";
@@ -17,13 +12,6 @@ import type { ITaskData } from "../tasks/types/todo.types";
 import { useGetTasksList } from "../tasks/api/useGetTasksList";
 import PanelPageHeader from "../../shared/ui/panelPageHeader";
 import { useGetTasksStatus } from "../../shared/api/useGetTasksStatus";
-
-type Todo = {
-  id: string;
-  title: string;
-  completed: boolean;
-  createdAt: string;
-};
 
 const Dashboard = () => {
   const { isGettingProfile } = useGetUserProfile();

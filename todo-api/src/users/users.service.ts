@@ -59,4 +59,44 @@ export class UsersService {
       },
     );
   }
+
+  async setPasswordResetToken(
+    email: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ) {
+    const result = await this.userModel.updateOne(
+      { email },
+      {
+        $set: {
+          passwordResetTokenHash: tokenHash,
+          passwordResetExpires: expiresAt,
+        },
+      },
+    );
+
+    return result.matchedCount > 0;
+  }
+
+  async resetPassword(tokenHash: string, hashedPassword: string) {
+    const result = await this.userModel.updateOne(
+      {
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpires: {
+          $gt: new Date(),
+        },
+      },
+      {
+        $set: {
+          passwordHash: hashedPassword,
+        },
+        $unset: {
+          passwordResetTokenHash: 1,
+          passwordResetExpires: 1,
+        },
+      },
+    );
+
+    return result.modifiedCount > 0;
+  }
 }

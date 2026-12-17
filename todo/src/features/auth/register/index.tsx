@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { route } from "../../../components/routes/route";
 
 const RegisterPage = () => {
-  const { registerFn, isRegistering } = useRegister();
+  const { registerFn } = useRegister();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

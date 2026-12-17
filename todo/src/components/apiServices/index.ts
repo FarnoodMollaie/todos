@@ -41,12 +41,14 @@ client.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Don't refresh for login, register, refresh, or logout
+    // Public auth requests must surface their errors without refreshing a session.
     const url = originalRequest.url ?? "";
 
     if (
       url.includes("/auth/login") ||
       url.includes("/auth/register") ||
+      url.includes("/auth/forgot-password") ||
+      url.includes("/auth/reset-password") ||
       url.includes("/auth/refresh") ||
       url.includes("/auth/logout")
     ) {

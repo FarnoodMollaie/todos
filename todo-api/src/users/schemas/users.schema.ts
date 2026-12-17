@@ -8,6 +8,12 @@ export class User {
   passwordHash: string;
   @Prop({ type: String, default: null, select: false })
   refreshTokenHash?: string | null;
+
+  @Prop({ type: String, select: false })
+  passwordResetTokenHash?: string;
+
+  @Prop({ type: Date, select: false })
+  passwordResetExpires?: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

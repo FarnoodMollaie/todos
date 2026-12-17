@@ -93,12 +93,12 @@ const LoginPage = () => {
                   Password
                 </label>
 
-                <a
-                  href="/forgot-password"
+                <Link
+                  to={route.forgotPasswordPath}
                   className="text-xs font-medium text-indigo-400 transition hover:text-indigo-300"
                 >
                   Forgot password?
-                </a>
+                </Link>
               </div>
 
               <div className="group relative">

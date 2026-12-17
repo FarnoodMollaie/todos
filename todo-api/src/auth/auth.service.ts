@@ -1,19 +1,31 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service.js';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { MailService } from '../mail/mail.service.js';
+import { ForgotPasswordDto } from './dtos/forgot-password.dto.js';
+import { ResetPasswordDto } from './dtos/reset-password.dto.js';
 
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
+
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly mailService: MailService,
   ) {}
 
   async generateTokens(userId: string, email: string) {
@@ -141,5 +153,63 @@ export class AuthService {
       payload.sub,
       hashToken(refreshToken),
     );
+  }
+
+  async forgotPassword(body: ForgotPasswordDto) {
+    const { email } = body;
+
+    const response = {
+      message:
+        'If an account exists with this email, a password reset link will be sent.',
+    };
+
+    const token = randomBytes(32).toString('hex');
+
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    const userExists = await this.usersService.setPasswordResetToken(
+      email,
+      tokenHash,
+      expiresAt,
+    );
+
+    if (userExists) {
+      try {
+        await this.mailService.sendPasswordResetEmail(email, token);
+      } catch {
+        this.logger.error('Password reset email delivery failed.');
+      }
+    }
+
+    return response;
+  }
+
+  async resetPassword(body: ResetPasswordDto) {
+    const { token, password } = body;
+
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+
+    if (Buffer.byteLength(password, 'utf8') > 72) {
+      throw new BadRequestException(
+        'Password exceeds the maximum supported length.',
+      );
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const isUpdated = await this.usersService.resetPassword(
+      tokenHash,
+      hashedPassword,
+    );
+
+    if (!isUpdated) {
+      throw new BadRequestException('Invalid or expired password reset token.');
+    }
+
+    return {
+      message: 'Password reset successfully.',
+    };
   }
 }

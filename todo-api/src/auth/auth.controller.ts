@@ -14,6 +14,8 @@ import type { Request, Response } from 'express';
 import { clearAuthCookies, setAuthCookies } from './utils/auth-cookies.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { ForgotPasswordDto } from './dtos/forgot-password.dto.js';
+import { ResetPasswordDto } from './dtos/reset-password.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -71,5 +73,16 @@ export class AuthController {
     clearAuthCookies(response);
 
     return { message: 'Logout successful' };
+  }
+  @Post('forgot-password')
+  @HttpCode(200)
+  async forgotPassword(@Body() body: ForgotPasswordDto) {
+    return this.authService.forgotPassword(body);
+  }
+
+  @Post('reset-password')
+  @HttpCode(200)
+  async resetPassword(@Body() body: ResetPasswordDto) {
+    return this.authService.resetPassword(body);
   }
 }

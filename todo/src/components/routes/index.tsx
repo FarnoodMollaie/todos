@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { route } from "./route";
 import LoginPage from "../../features/auth/login";
 import RegisterPage from "../../features/auth/register";
+import ForgotPasswordPage from "../../features/auth/forgot-password";
+import ResetPasswordPage from "../../features/auth/reset-password";
 import Dashboard from "../../features/dashboard";
 import ActiveTasks from "../../features/tasks/pages/ActiveTasks";
 import Layout from "../../shared/ui/layout";
@@ -18,6 +20,14 @@ export const router = createBrowserRouter([
   {
     path: route.registerPath,
     element: <RegisterPage />,
+  },
+  {
+    path: route.forgotPasswordPath,
+    element: <ForgotPasswordPage />,
+  },
+  {
+    path: route.resetPasswordPath,
+    element: <ResetPasswordPage />,
   },
   {
     element: <Layout />,
