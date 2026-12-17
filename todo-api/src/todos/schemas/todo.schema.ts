@@ -14,6 +14,10 @@ export class Todo {
     required: true,
   })
   user!: Types.ObjectId;
+  @Prop({ required: true, type: Date })
+  startDate: Date;
+  @Prop({ required: true, type: Date })
+  endDate: Date;
 }
 
 export const TodoSchema = SchemaFactory.createForClass(Todo);

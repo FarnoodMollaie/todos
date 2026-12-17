@@ -3,4 +3,6 @@ export interface ITaskData {
   title: string;
   completed: boolean;
   user: string;
+  startDate: string;
+  endDate: string;
 }
