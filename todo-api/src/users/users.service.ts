@@ -1,7 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { User } from './schemas/users.schema.js';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
@@ -98,5 +104,42 @@ export class UsersService {
     );
 
     return result.modifiedCount > 0;
+  }
+
+  async changePassword(
+    currentPassword: string,
+    hashedPassword: string,
+    userId: string,
+    refreshTokenHash: string,
+  ) {
+    const user = await this.userModel.findOne({ _id: userId });
+    if (!user) throw new UnauthorizedException('User not found!');
+
+    const comparedExistingPassword = await bcrypt.compare(
+      currentPassword,
+      user.passwordHash,
+    );
+
+    if (!comparedExistingPassword)
+      throw new BadRequestException('Current password is wrong!');
+
+    const result = await this.userModel.updateOne(
+      {
+        _id: userId,
+        passwordHash: user.passwordHash,
+      },
+      {
+        $set: {
+          passwordHash: hashedPassword,
+          refreshTokenHash,
+        },
+        $unset: {
+          passwordResetTokenHash: 1,
+          passwordResetExpires: 1,
+        },
+      },
+    );
+
+    return result.modifiedCount === 1;
   }
 }

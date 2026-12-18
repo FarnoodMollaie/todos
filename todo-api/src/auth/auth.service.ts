@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   UnauthorizedException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service.js';
@@ -12,6 +13,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { MailService } from '../mail/mail.service.js';
 import { ForgotPasswordDto } from './dtos/forgot-password.dto.js';
 import { ResetPasswordDto } from './dtos/reset-password.dto.js';
+import { ChangePasswordDto } from './dtos/change-password.dto.js';
 
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
@@ -178,8 +180,19 @@ export class AuthService {
     if (userExists) {
       try {
         await this.mailService.sendPasswordResetEmail(email, token);
-      } catch {
-        this.logger.error('Password reset email delivery failed.');
+      } catch (error) {
+        const mailError =
+          error && typeof error === 'object'
+            ? (error as {
+                code?: string;
+                responseCode?: number;
+                command?: string;
+              })
+            : undefined;
+
+        this.logger.error(
+          `Password reset email delivery failed (code=${mailError?.code ?? 'UNKNOWN'}, responseCode=${mailError?.responseCode ?? 'N/A'}, command=${mailError?.command ?? 'N/A'}).`,
+        );
       }
     }
 
@@ -211,5 +224,39 @@ export class AuthService {
     return {
       message: 'Password reset successfully.',
     };
+  }
+
+  async changePassword(body: ChangePasswordDto, userId: string) {
+    const { currentPassword, newPassword } = body;
+    if (currentPassword === newPassword)
+      throw new BadRequestException('Current and new password are the same');
+
+    if (Buffer.byteLength(newPassword, 'utf8') > 72) {
+      throw new BadRequestException(
+        'Password exceeds the maximum supported length.',
+      );
+    }
+
+    const user = await this.usersService.findById(userId);
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    const tokens = await this.generateTokens(userId, user.email);
+
+    const isUpdated = await this.usersService.changePassword(
+      currentPassword,
+      hashedPassword,
+      userId,
+      hashToken(tokens.refreshToken),
+    );
+
+    if (!isUpdated) {
+      throw new BadRequestException('Password could not be changed');
+    }
+
+    return tokens;
   }
 }

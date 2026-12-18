@@ -1,6 +1,7 @@
 import {
   CheckCircle2,
   LayoutDashboard,
+  KeyRound,
   ListTodo,
   LogOut,
   Menu,
@@ -102,6 +103,22 @@ const Layout = () => {
               Completed
             </NavLink>
           </nav>
+
+          <p className="mb-4 mt-8 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Account
+          </p>
+          <NavLink
+            to={route.changePasswordPath}
+            onClick={() => setSidebarOpen(false)}
+            className={({ isActive }) =>
+              `${
+                isActive ? "text-indigo-700 bg-indigo-50 font-medium" : ""
+              } flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left`
+            }
+          >
+            <KeyRound size={19} aria-hidden="true" />
+            Change password
+          </NavLink>
 
           <div className="mt-auto">
             <div className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
